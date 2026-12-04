@@ -13,21 +13,22 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from core import E, FPS, sig_full, gt
+from core import E, TS, sig_full, gt
 from common import paths
 
 EX = [  # (cause code, recording, error type, time in s) chosen from fail/errors_classified.csv
-    ('M', 'S1', 'FN', 134.258),
-    ('S', 'B', 'FP', 86.590),
-    ('Dp', 'raul_tarde_chuva', 'FN', 132.631),
-    ('St', 'raul_tarde_chuva', 'FP', 140.303),
-    ('LC', 'olaria_dia', 'FN', 191.213),
-    ('Adj', 'S2', 'FP', 202.840),
-    ('HL', 'olaria_noite', 'FP', 172.744),
-    ('EX', 'olaria_noite', 'FP', 156.520),
-    ('RN', 'S2', 'FP', 115.021)]
+    ('M', 'S1', 'FN', 134.318),
+    ('S', 'B', 'FP', 86.591),
+    ('Dp', 'raul_tarde_chuva', 'FN', 132.765),
+    ('St', 'raul_tarde_chuva', 'FP', 140.459),
+    ('LC', 'olaria_dia', 'FN', 166.667),
+    ('Adj', 'S2', 'FP', 203.792),
+    ('HL', 'olaria_noite', 'FP', 178.332),
+    ('EX', 'olaria_noite', 'FP', 160.435),
+    ('RN', 'S2', 'FP', 114.369),
+    ('Bd', 'raul_tarde_chuva', 'FP', 120.348)]
 CAUSE = {'M': 'Merged events (FN)', 'S': 'One vehicle, two peaks (FP)',
-         'Dp': 'Peak displaced by more than $\\tau$ (FN + FP)', 'St': 'Vehicle stopped on the ROI (FP)',
+         'Dp': 'Peak displaced by more than $\\tau$ (FN + FP)', 'Bd': 'Vehicle marked just before the test segment (FP)', 'St': 'Vehicle stopped on the ROI (FP)',
          'LC': 'Low contrast (FN)', 'Adj': 'Vehicle in the adjacent lane (FP)',
          'HL': 'Headlight reflection on wet pavement (FP)', 'EX': 'Automatic exposure change (FP)',
          'RN': 'Rain / spray, no vehicle (FP)'}
@@ -75,8 +76,7 @@ def frame_at(video, k):
 
 def crop_pixelated(n, t):
     vid, roi, st, win, role = paths(n)
-    fps = FPS[n]
-    k = int(round(t * fps))
+    k = int(np.searchsorted(TS(n), t))
     fr = remove_label(frame_at(vid, k), n)
     H, W = fr.shape[:2]
     poly = np.array(roi.polygon, float)
@@ -106,7 +106,7 @@ def crop_pixelated(n, t):
 fig, axs = plt.subplots(len(EX), 2, figsize=(6.6, 1.25 * len(EX)),
                         gridspec_kw={'width_ratios': [1, 2.1]})
 for r, (code, n, kind, t) in enumerate(EX):
-    fps = FPS[n]
+    ts = TS(n)
     row = errs[(errs.video == n) & (np.abs(errs.t - t) < 0.05)].iloc[0]
     h = row.h
     dets = np.array(json.loads(row.dets))
@@ -121,16 +121,16 @@ for r, (code, n, kind, t) in enumerate(EX):
     I = sig_full(n)
     D = np.abs(I - np.median(I))
     t0, t1 = t - 4, t + 4
-    kk = np.arange(max(0, int(t0 * fps)), min(len(D), int(t1 * fps)))
+    kk = np.arange(int(np.searchsorted(ts, t0)), min(len(D), int(np.searchsorted(ts, t1))))
     a = axs[r, 1]
-    a.plot(kk / fps, D[kk], color=C_SIG, lw=0.9)
+    a.plot(ts[kk], D[kk], color=C_SIG, lw=0.9)
     a.axhline(h, color=INK2, lw=0.6, ls='--')
     g = gt(n)
     g = g[(g > t0) & (g < t1)]
     for x in g:
         a.axvline(x, color=C_REF, lw=0.8, ls=':')
     dd = dets[(dets > t0) & (dets < t1)]
-    a.plot(dd, np.interp(dd, kk / fps, D[kk]), 'o', color=C_DET, ms=3)
+    a.plot(dd, np.interp(dd, ts[kk], D[kk]), 'o', color=C_DET, ms=3)
     a.axvspan(t - 0.12, t + 0.12, color='#eda100', alpha=0.35, lw=0)
     a.set_xlim(t0, t1)
     a.set_title(CAUSE[code], fontsize=7, color=INK, loc='left', pad=2)

@@ -1,10 +1,10 @@
 video,annotator,N,TP,F1
 B,A,29,24,0.8275862068965517
 B,B,29,27,0.9310344827586207
-olaria_dia,A,16,12,0.6666666666666666
-olaria_dia,B,16,14,0.7777777777777778
-olaria_tarde_chuva,A,17,15,0.7894736842105263
-olaria_tarde_chuva,B,17,16,0.8421052631578947
+olaria_dia,A,16,14,0.7368421052631579
+olaria_dia,B,16,15,0.7894736842105263
+olaria_tarde_chuva,A,17,16,0.8
+olaria_tarde_chuva,B,17,17,0.85
 olaria_noite,A,28,19,0.6440677966101694
 olaria_noite,B,27,19,0.6551724137931034
 raul_tarde_chuva,A,35,30,0.625

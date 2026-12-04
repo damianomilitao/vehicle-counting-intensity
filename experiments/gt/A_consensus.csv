@@ -1,8 +1,8 @@
-t_s,class,origin
-0.533,car,adjudicated
-3.584,car,agreed
-5.034,car,agreed
-7.516,car,agreed
-9.75,car,agreed
-11.85,car,agreed
-14.217,car,agreed
+t_s,class,origin,frame_A,frame_B
+0.5333,car,adjudicated,7,25
+3.5833,car,agreed,113,102
+5.0333,car,agreed,150,152
+7.5167,car,agreed,223,228
+9.75,car,agreed,294,291
+11.85,car,agreed,358,353
+14.2167,car,agreed,413,440

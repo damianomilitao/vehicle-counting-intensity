@@ -4,10 +4,10 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import core
 from core import *
 rng=np.random.default_rng(2026)
-OUT=E+'results/'; import os; os.makedirs(OUT,exist_ok=True)
+OUT=os.environ.get('RESULTS_DIR',E+'results/'); os.makedirs(OUT,exist_ok=True)
 
 def methods_for(n):
-    fps=FPS[n]; I=sig_full(n); fd=Z(n)['FD_area'][0].astype(float)
+    fps=TB(n); I=sig_full(n); fd=Z(n)['FD_area'][0].astype(float)
     M={'proposed_global':(lambda h,d: det_intensity(I,fps,h,d,'global',(n,'full')), list(itertools.product(H_P,D_S))),
        'proposed_moving':(lambda h,d: det_intensity(I,fps,h,d,'moving',(n,'full')), list(itertools.product(H_P,D_S))),
        'proposed_causal':(lambda h,d: det_intensity(I,fps,h,d,'causal',(n,'full')), list(itertools.product(H_P,D_S))),
@@ -15,7 +15,7 @@ def methods_for(n):
     try:
         occ=mog_occ(n); M['mog2']=(lambda on,d: det_mog(occ,fps,on,d), list(itertools.product(ON_MOG,D_S)))
     except FileNotFoundError: pass
-    if os.path.exists(E+f'yolo/{n}_cal.json') and n!='A' and not os.environ.get('NOYOLO'):
+    if os.path.exists(E+f'yolo/{n}.json') and n!='A' and not os.environ.get('NOYOLO'):
         M['yolo']=(lambda c,v: det_yolo(n,c,v), list(itertools.product(CONF_Y,COVER_Y)))
     return M
 
@@ -49,31 +49,37 @@ def run_main(tau):
 
 if __name__=='__main__':
     res={}
-    for tau in (1.0,1.5,2.0):
+    for tau in [float(x) for x in os.environ.get('TAUS','1.0,1.5,2.0').split(',')]:
         df,dets,items=run_main(tau)
-        if tau==1.0:
+        if tau==1.0 and not os.environ.get('NOBOOT'):
             # bootstrap CIs per video and pooled
             ci=[]
             for i,r in df.iterrows():
                 tc,T=split(r.video); lo,hi=boot_ci(items[(r.video,r.method)],tc,T); ci.append((lo,hi))
             df['F1_lo']=[c[0] for c in ci]; df['F1_hi']=[c[1] for c in ci]
             pooled=[]
-            for mname in df.method.unique():
-                s=df[df.method==mname]; TP,FP,FN=s.TP.sum(),s.FP.sum(),s.FN.sum()
-                # pooled bootstrap: resample blocks per video
+            NIGHT=('olaria_noite','raul_noite')
+            def pooled_boot(mname,videos,B=1000):
+                """Moving-block bootstrap of the micro-pooled F1: 30-s blocks drawn within each recording."""
                 f=[]
-                for _ in range(1000):
+                for _ in range(B):
                     tp=fp=fn=0
-                    for n in s.video:
+                    for n in videos:
                         tc,T=split(n); it=items[(n,mname)]; t=np.array([x[0] for x in it]); k=np.array([x[1] for x in it])
                         nb=int(np.ceil((T-tc)/30)); st=rng.uniform(tc,max(tc,T-30),nb)
                         for s0 in st:
                             m=(t>=s0)&(t<s0+30); tp+=(k[m]=='TP').sum(); fp+=(k[m]=='FP').sum(); fn+=(k[m]=='FN').sum()
                     f.append(2*tp/(2*tp+fp+fn))
-                lo,hi=np.percentile(f,[2.5,97.5])
-                pooled.append(dict(method=mname,videos=len(s),N_gt=s.N_gt.sum(),N_det=s.N_det.sum(),TP=TP,FP=FP,FN=FN,
-                    P=TP/(TP+FP),R=TP/(TP+FN),F1=2*TP/(2*TP+FP+FN),F1_lo=lo,F1_hi=hi,bias=s.bias.sum(),
-                    F1_mean_videos=s.F1.mean(),F1_day=s[~s.video.str.contains('noite')].F1.mean(),F1_night=s[s.video.str.contains('noite')].F1.mean()))
+                return np.percentile(f,[2.5,97.5])
+            for mname in df.method.unique():
+                s=df[df.method==mname]; row=dict(method=mname,videos=len(s))
+                # micro-pooled metrics: TP, FP and FN summed over the recordings of each group
+                for grp,sel in (('',s),('_day',s[~s.video.isin(NIGHT)]),('_night',s[s.video.isin(NIGHT)])):
+                    TP,FP,FN=sel.TP.sum(),sel.FP.sum(),sel.FN.sum(); lo,hi=pooled_boot(mname,list(sel.video))
+                    row.update({'N_gt'+grp:sel.N_gt.sum(),'N_det'+grp:sel.N_det.sum(),'TP'+grp:TP,'FP'+grp:FP,'FN'+grp:FN,
+                                'P'+grp:TP/(TP+FP),'R'+grp:TP/(TP+FN),'F1'+grp:2*TP/(2*TP+FP+FN),'F1_lo'+grp:lo,'F1_hi'+grp:hi,
+                                'bias'+grp:sel.bias.sum(),'F1_macro'+grp:sel.F1.mean()})   # F1_macro: unweighted mean of per-recording F1
+                pooled.append(row)
             pd.DataFrame(pooled).to_csv(OUT+'pooled_tau1.0.csv',index=False)
             json.dump({f'{k[0]}|{k[1]}':list(map(float,v)) for k,v in dets.items()},open(OUT+'dets_tau1.0.json','w'))
             json.dump({f'{k[0]}|{k[1]}':[(float(a),b) for a,b in v] for k,v in items.items()},open(OUT+'items_tau1.0.json','w'))

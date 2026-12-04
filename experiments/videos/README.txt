@@ -3,5 +3,5 @@ Place the recordings here with the file names used in common.py:
   olaria_dia_20261114_1230.ts (C), olaria_tarde_chuva_20261116_1713.ts (D), olaria_noite_20261116_1846.ts (E),
   trevo_raulserta_tarde_chuva_20261116_1713.ts (F), trevo_raulserta_noite_20261116_1846.ts (G),
   olaria_transicao_20261120_1753.ts (dusk recording)
-  - surveillance-camera recordings, not redistributed (see README.md). The extracted signals in full/ allow
-    every table and figure to be regenerated without the videos.
+  - surveillance-camera recordings, not redistributed (see README.md). The extracted signals, annotations and
+    detections allow the accuracy results to be regenerated without the videos (see README.md).

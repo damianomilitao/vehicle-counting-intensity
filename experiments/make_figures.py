@@ -19,7 +19,7 @@ RES = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, 'results')
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(BASE, 'figures')
 os.makedirs(OUT, exist_ok=True)
 
-# colours: three categorical slots (validated for colour-vision deficiency, all pairs)
+# colors: three categorical slots (validated for color-vision deficiency, all pairs)
 C_AREA, C_LIN, C_FD = '#2a78d6', '#eb6834', '#1baf7a'
 INK, INK2, GRID = '#0b0b0b', '#52514e', '#e4e3df'
 SEQ = ['#fcfcfb', '#cde2fb', '#9ec5f4', '#6da7ec', '#3987e5', '#256abf', '#184f95', '#0d366b']
@@ -100,6 +100,17 @@ axs[1].legend(loc='lower left', bbox_to_anchor=(0.12, 0.04), frameon=False, hand
 # w* of the proposed method (area, fixed), pooled set only (one event changes F1 of a single
 # recording by about 0.03, more than the 0.02 tolerance)
 ws_ = [s[3] for s in summary if s[0] == 'pooled' and s[1] == 'intensity_area' and s[2] == 'fixed'][0]
+# stability of w* (wstar.py): range with one recording or camera/site left out, and bootstrap interval
+try:
+    wst = pd.read_csv(os.path.join(RES, 'wstar.csv')); wbs = pd.read_csv(os.path.join(RES, 'wstar_bootstrap.csv'))
+    loo = wst[wst.analysis.str.startswith('leave')].w_star
+    axs[0].axvspan(loo.min(), loo.max(), color=GRID, alpha=0.9, lw=0, zorder=0)
+    b = wbs[(wbs.first_stage == 'recording') & (np.isclose(wbs.tol, 0.02))].iloc[0]
+    axs[0].errorbar([ws_], [0.16], xerr=[[ws_ - b.w_lo], [b.w_hi - ws_]], fmt='none', ecolor=INK2, elinewidth=0.6,
+                    capsize=2, capthick=0.6)
+    axs[0].text(b.w_hi * 1.05, 0.16, 'bootstrap 95 %', color=INK2, fontsize=5.5, va='center', ha='left')
+except FileNotFoundError:
+    pass
 axs[0].axvline(ws_, color=INK2, lw=0.6, ls=':')
 axs[0].text(ws_ * 0.96, 0.04, f'$w^*$ = {ws_} px', color=INK2, fontsize=6.5, va='bottom', ha='right')
 fig.tight_layout(h_pad=0.8)
@@ -179,22 +190,23 @@ def match(g, d, tau):
     return mg, md
 
 
-fps_B, h_B, dt_B, t0, t1 = 60.00672656380572, 8, 1.0, 80.0, 110.0
+h_B, dt_B, t0, t1 = 8, 1.0, 80.0, 110.0
 I = np.load(os.path.join(SIG, 'B.npz'))['I_area'][0].astype(float)
+tsB = np.load(os.path.join(os.path.dirname(SIG.rstrip('/')), 'ts', 'B.npy'))[:len(I)]   # decoded timestamps
 D = np.abs(I - np.median(I))
 g = pd.read_csv(os.path.join(GT, 'B_consensus.csv')).t_s.values
 g = g[(g >= 0) & (g < 125)]
 det = np.array(json.load(open(os.path.join(RES, 'dets_tau1.0.json')))['B|proposed_global'])
 mg, md = match(g, det, 1.0)
-k = np.arange(int(t0 * fps_B), int(t1 * fps_B))
+k = np.arange(int(np.searchsorted(tsB, t0)), int(np.searchsorted(tsB, t1)))
 fig, ax = plt.subplots(figsize=(3.45, 2.15))
-ax.plot(k / fps_B, D[k], color='#256abf', lw=0.7, zorder=2)
+ax.plot(tsB[k], D[k], color='#256abf', lw=0.7, zorder=2)
 ax.axhline(h_B, color=INK2, lw=0.6, ls='--', zorder=1)
 sel = (g > t0) & (g < t1)
 for x, ok in zip(g[sel], mg[sel]):
     ax.axvline(x, color=INK2 if ok else '#e34948', lw=0.6 if ok else 0.9, ls=':' if ok else '--', zorder=1)
 s = (det > t0) & (det < t1)
-yy = np.interp(det, k / fps_B, D[k])
+yy = np.interp(det, tsB[k], D[k])
 ax.plot(det[s & md], yy[s & md], 'o', ms=3.2, color='#0b0b0b', zorder=3)
 ax.plot(det[s & ~md], yy[s & ~md], 'x', ms=4.5, mew=1.2, color='#e34948', zorder=3)
 from matplotlib.lines import Line2D

@@ -16,7 +16,7 @@ import numpy as np, pandas as pd
 from scipy.signal import find_peaks
 from scipy.ndimage import median_filter
 from common import E
-from core import causal_median, match, H_P, D_S, H_FD
+from core import causal_median, match, peaks, H_P, D_S, H_FD
 
 VIDEO = E + 'videos/olaria_transicao_20261120_1753.ts'
 NPZ = E + 'dusk/olaria_transicao.npz'
@@ -62,7 +62,7 @@ def consensus_frames(stem):
 def evaluate_window(name, f0, f1, stem, z):
     t = z['t']; G = t[consensus_frames(stem)]
     s = slice(f0, f1 + 1); ts = t[s]; I = z['I'][s].astype(float); FDs = z['FD'][s].astype(float)
-    a, b = t[f0], t[f1]; fps = 1 / np.median(np.diff(ts)); tc = a + 0.4 * (b - a)
+    a, b = t[f0], t[f1]; fps = (len(ts) - 1) / (ts[-1] - ts[0]); tc = a + 0.4 * (b - a)   # mean frame rate
 
     def met(det, lo, hi, tau=1.0):
         g = G[(G >= lo) & (G < hi)]; d = np.asarray(det); d = d[(d >= lo) & (d < hi)]
@@ -72,8 +72,9 @@ def evaluate_window(name, f0, f1, stem, z):
     w = int(round(30 * fps))
     B = {'global': np.full_like(I, np.median(I)), 'moving': median_filter(I, size=w | 1, mode='nearest'),
          'causal': causal_median(I, w)}
-    ours = lambda kind: (lambda h, d: ts[find_peaks(np.abs(I - B[kind]), height=h, distance=max(1, int(round(d * fps))))[0]])
-    fdf = lambda h, d: ts[find_peaks(FDs, height=h, distance=max(1, int(round(d * fps))))[0]]
+    # peaks with D >= h and at least d seconds (decoded time) from a higher peak, as in core.peaks
+    ours = lambda kind: (lambda h, d: peaks(np.abs(I - B[kind]), ts, h, d))
+    fdf = lambda h, d: peaks(FDs, ts, h, d)
     rows = []
     for meth, f, grid in [('proposed_global', ours('global'), list(itertools.product(H_P, D_S))),
                           ('proposed_moving', ours('moving'), list(itertools.product(H_P, D_S))),

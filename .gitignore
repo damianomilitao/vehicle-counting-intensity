@@ -1,0 +1,7 @@
+experiments/videos/*
+!experiments/videos/README.txt
+__pycache__/
+*.pyc
+experiments/mc_cache/
+experiments/fail/*.png
+experiments/fail/errors_to_classify.csv

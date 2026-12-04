@@ -113,6 +113,14 @@ def mog2_occupancy(video, roi, size, fps, interp="area", stab=None, max_frames=N
 
 
 def mog2_events(occ, fps, on=0.15, min_sep_s=0.4, min_on_s=0.10):
+    """Occupation episodes: start when occ >= on, end when occ <= on/3. An event is recorded at the
+    start of each episode lasting at least min_on_s that begins at least min_sep_s after the previous
+    event. fps: frame rate (t_k = k/fps) or array with the timestamp (s) of every frame."""
+    if np.isscalar(fps):
+        t = lambda k: k / fps
+    else:
+        ts = np.asarray(fps, float)
+        t = lambda k: ts[k]
     off = on / 3.0
     events, state, start, last = [], False, 0, -1e9
     for i, o in enumerate(occ):
@@ -120,8 +128,9 @@ def mog2_events(occ, fps, on=0.15, min_sep_s=0.4, min_on_s=0.10):
             state, start = True, i
         elif state and o <= off:
             state = False
-            if (i - start) / fps >= min_on_s and (start / fps - last) >= min_sep_s:
-                events.append(start / fps); last = start / fps
+            dur = (i - start) / fps if np.isscalar(fps) else t(i) - t(start)
+            if dur >= min_on_s and (t(start) - last) >= min_sep_s:
+                events.append(t(start)); last = t(start)
     return np.asarray(events)
 
 

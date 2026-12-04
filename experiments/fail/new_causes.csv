@@ -1,0 +1,9 @@
+video,kind,t,cause,cause_name
+olaria_dia,FP,186.234,S,"One vehicle producing two peaks (large, long or slow vehicle)"
+olaria_tarde_chuva,FN,183.866,M,"Merged events (short headway, side by side, occlusion)"
+olaria_tarde_chuva,FP,223.999,S,"One vehicle producing two peaks (large, long or slow vehicle)"
+olaria_noite,FP,164.483,EX,Automatic camera exposure change or slow illumination change
+olaria_noite,FP,166.82500000000002,EX,Automatic camera exposure change or slow illumination change
+raul_tarde_chuva,FP,120.348,Bd,Vehicle marked just before the start of the test segment (segment boundary)
+S2,FN,162.61245000000002,Dp,Detection displaced by more than tau (slow or long vehicle)
+S2,FP,163.6483,Dp,Detection displaced by more than tau (slow or long vehicle)
