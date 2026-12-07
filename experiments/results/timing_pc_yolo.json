@@ -1,6 +1,6 @@
 {
  "hardware": {
-  "os": "Windows-11-10.0.26200-SP0",
+  "os": "Windows-11-10.0.26300-SP0",
   "python": "3.12.10",
   "machine": "AMD64",
   "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
@@ -26,18 +26,18 @@
    "proc_w": 640,
    "proc_h": 360,
    "time_all_s": [
-    38.4269,
-    39.1198,
-    40.7182
+    33.6795,
+    37.8022,
+    42.6943
    ],
-   "time_median_s": 39.11975499999244,
-   "time_iqr_s": 1.14567749996786,
-   "time_mean_s": 39.42161166665998,
-   "time_std_s": 1.1751234060052311,
-   "throughput_fps": 7.643197151926381,
-   "realtime_factor": 0.7668759684207072,
-   "tracemalloc_peak_mib": 10.0,
-   "peak_working_set_mib": 505.5
+   "time_median_s": 37.80216069999733,
+   "time_iqr_s": 4.507393600004434,
+   "time_mean_s": 38.05867956666528,
+   "time_std_s": 4.512864778838204,
+   "throughput_fps": 7.909600786391587,
+   "realtime_factor": 0.7936054300727344,
+   "tracemalloc_peak_mib": 9.8,
+   "peak_working_set_mib": 535.7
   },
   {
    "video": "B",
@@ -50,18 +50,18 @@
    "proc_w": 640,
    "proc_h": 361,
    "time_all_s": [
-    38.8163,
-    41.4084,
-    41.4531
+    38.9541,
+    37.5394,
+    34.3672
    ],
-   "time_median_s": 41.4083505999879,
-   "time_iqr_s": 1.3183578999887686,
-   "time_mean_s": 40.55924880000142,
-   "time_std_s": 1.5095687968814164,
-   "throughput_fps": 7.244915473645736,
-   "realtime_factor": 0.7244915473645736,
+   "time_median_s": 37.53944599999522,
+   "time_iqr_s": 2.2934525500022573,
+   "time_mean_s": 36.95358710000195,
+   "time_std_s": 2.3489034861266345,
+   "throughput_fps": 7.991593695869624,
+   "realtime_factor": 0.7991593695869624,
    "tracemalloc_peak_mib": 7.4,
-   "peak_working_set_mib": 451.6
+   "peak_working_set_mib": 493.7
   }
  ],
  "errors": []

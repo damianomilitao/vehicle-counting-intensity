@@ -38,7 +38,7 @@ virtual loop and YOLOv8n + ByteTrack on the same ROIs and against an adjudicated
 - `fail_montage.py`, `fail_examples.py`, `carry_classification.py`: frames and signals used to classify the errors; example figure (pixelated); transfer of the classification of the previous evaluation (`fail/errors_classified_previous.csv`, times k/f) to the decoded time base.
 - `dusk.py`: dusk recording of the Olaria camera (Supplementary Table S3c): signal extraction with decoded timestamps and the global, centered moving and causal median baselines.
 - `make_tables.py`, `make_figures.py`: all tables (`tables/`, `si_tables/`) and figures (`figures/`).
-- `timing/`: timing protocol (`medir_tempo.py`: Videos E and B; `medir_tempo2.py`: complete smartphone pipeline with camera-motion estimation, Videos B, H and I; Windows shortcuts).
+- `timing/`: timing protocol (`medir_tempo.py`: Videos E and B; `medir_tempo2.py`: complete smartphone pipeline with camera-motion estimation, Videos B, H and I; Windows shortcuts). The reported timings (`results/timing_pc*.json`) were measured in one session on 6 December 2026; the earlier session of 20 November 2026, used in the previous version of the manuscript, is kept as `results/timing_pc_20261120.json` and `timing_pc_yolo_20261120.json`.
 - `rois/`: ROI polygons (normalized coordinates).
 - `gt/`: event lists of each annotator (`*_A.csv`: F. S. Rodrigues; `*_B.csv`: second annotator; index of the marked frame and its decoded time), consensus lists (time, class, origin and the frame indices of the marks of each event) and `adjudication_decisions.csv`.
 - `stab/`: camera-motion transforms (current frame to anchor frame, normalized coordinates).

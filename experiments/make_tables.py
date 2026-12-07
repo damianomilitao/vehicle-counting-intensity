@@ -262,7 +262,7 @@ MN2 = {'decode': 'Decoding only', 'stab_estimate': 'Camera-motion estimation',
        'framediff_cached': 'Frame differencing, precomputed transforms', 'framediff_online': 'Frame differencing, complete pipeline',
        'mog2_online': 'MOG2 virtual loop, complete pipeline', 'yolo_online': 'YOLOv8n + ByteTrack (10 Hz), complete pipeline'}
 if tim2:
-    L.append('\\multicolumn{9}{l}{\\textit{Second session: smartphone recordings, camera-motion estimation in the same pass}}\\\\')
+    L.append('\\multicolumn{9}{l}{\\textit{Smartphone recordings: complete pipeline and precomputed transforms}}\\\\')
     L.append('\\midrule')
     NAT = {'B': '848$\\times$478', 'S1': '1920$\\times$1080', 'S2': '1920$\\times$1080'}
     for vid, lab in (('B', 'B'), ('S1', 'H'), ('S2', 'I')):
@@ -271,7 +271,8 @@ if tim2:
         for r in rows:
             thr = r['realtime_factor'] * r['fps_video']
             head = f"{lab} ({NAT[vid]}, {r['fps_video']:.1f} fps)"
-            size = 'native' if r['method'] == 'decode' else f"{r['proc_w']}$\\times${r['proc_h']}"
+            size = ('native' if r['method'] == 'decode' else '640 px wide' if r['method'] in ('stab_estimate', 'yolo_online')
+                    else f"{r['proc_w']}$\\times${r['proc_h']}")
             L.append(f"{head if first else ''} & {MN2[r['method']]} & {size} & {r['R']} & {r['time_median_s']:.2f} & "
                      f"{r['time_iqr_s']:.2f} & {thr:.0f} & {r['realtime_factor']:.2f} & {r['peak_working_set_mib']:.0f} ({r['tracemalloc_peak_mib']:.1f})\\\\")
             first = False
